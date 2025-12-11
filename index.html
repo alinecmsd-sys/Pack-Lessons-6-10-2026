@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Learning App</title>
+    <style>
+        :root {
+            --primary: #6366f1; /* Indigo 500 */
+            --primary-hover: #4f46e5;
+            --bg-body: #f3f4f6; /* Gray 100 */
+            --bg-card: #ffffff;
+            --text-main: #1f2937; /* Gray 800 */
+            --text-muted: #6b7280; /* Gray 500 */
+            --success: #10b981;
+            --error: #ef4444;
+            --border: #e5e7eb;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Layout */
+        .app-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+            z-index: 20;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: var(--primary);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-list {
+            list-style: none;
+            padding: 1rem;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-btn {
+            width: 100%;
+            text-align: left;
+            padding: 0.75rem 1rem;
+            border: none;
+            background: transparent;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 1rem;
+            color: var(--text-main);
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .nav-btn:hover {
+            background-color: #e0e7ff;
+            color: var(--primary);
+        }
+
+        .nav-btn.active {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+            scroll-behavior: smooth;
+        }
+
+        .mobile-header {
+            display: none;
+            background: var(--bg-card);
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            align-items: center;
+            justify-content: space-between;
+            z-index: 30;
+        }
+
+        .hamburger {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-main);
+        }
+
+        /* Components */
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-main);
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 0.5rem;
+            display: inline-block;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            padding: 1rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid var(--border);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .card-content {
+            flex: 1;
+        }
+
+        .text-primary {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 0.25rem;
+        }
+
+        .text-secondary {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .tts-btn {
+            background: #ecfdf5;
+            color: var(--success);
+            border: 1px solid #d1fae5;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+            margin-left: 1rem;
+            transition: all 0.2s;
+        }
+
+        .tts-btn:hover {
+            background: var(--success);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        /* Exercises */
+        .exercise-container {
+            background: var(--bg-card);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border);
+        }
+
+        .exercise-header {
+            margin-bottom: 1rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .word-pool, .answer-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            min-height: 60px;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            align-items: center;
+        }
+
+        .word-pool {
+            background-color: #f8fafc;
+            border: 1px solid var(--border);
+        }
+
+        .answer-area {
+            background-color: #eff6ff;
+            border: 2px dashed #bfdbfe;
+        }
+
+        .word-btn {
+            background: white;
+            border: 1px solid #e2e8f0;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .word-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .check-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: block;
+            width: 100%;
+            max-width: 200px;
+        }
+
+        .check-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .feedback-msg {
+            margin-top: 1rem;
+            font-weight: bold;
+            text-align: center;
+            min-height: 1.5rem;
+        }
+
+        .correct { color: var(--success); }
+        .incorrect { color: var(--error); }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: absolute;
+                height: 100%;
+                transform: translateX(-100%);
+                box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .mobile-header {
+                display: flex;
+            }
+
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Mobile Header -->
+    <header class="mobile-header">
+        <h1 style="font-size: 1.25rem; color: var(--primary);">English App</h1>
+        <button class="hamburger" onclick="toggleSidebar()">☰</button>
+    </header>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <span>Course Menu</span>
+                <button class="hamburger" style="font-size: 1.2rem; display: none;" onclick="toggleSidebar()">✕</button>
+            </div>
+            <ul class="nav-list" id="nav-list">
+                <!-- Nav items generated by JS -->
+            </ul>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content" id="main-content">
+            <!-- Content injected by JS -->
+            <div style="text-align: center; margin-top: 2rem; color: var(--text-muted);">
+                <h2>Select a lesson to start</h2>
+                <p>Choose from the menu to begin learning.</p>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- DATA ---
+        const lessons = [
+            {
+                id: 6,
+                title: "Lesson 6: Opposite Adjectives",
+                description: "Learn common adjectives and their opposites.",
+                vocabulary: [
+                    { text: "big", translation: "grande", tts: "big" },
+                    { text: "small", translation: "pequeno", tts: "small" },
+                    { text: "deep", translation: "profundo", tts: "deep" },
+                    { text: "shallow", translation: "raso", tts: "shallow" },
+                    { text: "tall", translation: "alto (pessoa/prédio)", tts: "tall" },
+                    { text: "short", translation: "baixo/curto", tts: "short" },
+                    { text: "fast", translation: "rápido", tts: "fast" },
+                    { text: "slow", translation: "lento", tts: "slow" },
+                    { text: "noisy", translation: "barulhento", tts: "noisy" },
+                    { text: "quiet", translation: "quieto", tts: "quiet" },
+                    { text: "early", translation: "cedo", tts: "early" },
+                    { text: "late", translation: "tarde", tts: "late" },
+                    { text: "clean", translation: "limpo", tts: "clean" },
+                    { text: "dirty", translation: "sujo", tts: "dirty" },
+                    { text: "heavy", translation: "pesado", tts: "heavy" },
+                    { text: "light", translation: "leve", tts: "light" },
+                    { text: "strong", translation: "forte", tts: "strong" },
+                    { text: "weak", translation: "fraco", tts: "weak" },
+                    { text: "open", translation: "aberto", tts: "open" },
+                    { text: "closed", translation: "fechado", tts: "closed" }
+                ],
+                phrases: [
+                    { text: "The elephant is big.", translation: "O elefante é grande.", tts: "The elephant is big." },
+                    { text: "The pool is not deep.", translation: "A piscina não é funda.", tts: "The pool is not deep." },
+                    { text: "Is the door open?", translation: "A porta está aberta?", tts: "Is the door open?" },
+                    { text: "He is tall and strong.", translation: "Ele é alto e forte.", tts: "He is tall and strong." },
+                    { text: "The room is not dirty.", translation: "O quarto não está sujo.", tts: "The room is not dirty." },
+                    { text: "Are you early?", translation: "Você está adiantado?", tts: "Are you early?" },
+                    { text: "The rock is heavy.", translation: "A pedra é pesada.", tts: "The rock is heavy." },
+                    { text: "The library is quiet.", translation: "A biblioteca é silenciosa.", tts: "The library is quiet." },
+                    { text: "My car is not slow.", translation: "Meu carro não é lento.", tts: "My car is not slow." }
+                ],
+                exercises: [
+                    { sentence: "The rock is heavy", scrambled: ["heavy", "is", "rock", "The"], answer: "The rock is heavy", tts: "The rock is heavy" },
+                    { sentence: "Is the door open", scrambled: ["door", "the", "open", "Is"], answer: "Is the door open", tts: "Is the door open" },
+                    { sentence: "He is very strong", scrambled: ["strong", "is", "He", "very"], answer: "He is very strong", tts: "He is very strong" },
+                    { sentence: "The room is not clean", scrambled: ["clean", "room", "not", "is", "The"], answer: "The room is not clean", tts: "The room is not clean" },
+                    { sentence: "Are they late today", scrambled: ["late", "they", "Are", "today"], answer: "Are they late today", tts: "Are they late today" }
+                ]
+            },
+            {
+                id: 7,
+                title: "Lesson 7: Countries & Feelings",
+                description: "Talk about where you are from and how you feel.",
+                vocabulary: [
+                    { text: "Brazil", translation: "Brasil", tts: "Brazil" },
+                    { text: "Brazilian", translation: "Brasileiro(a)", tts: "Brazilian" },
+                    { text: "USA", translation: "EUA", tts: "USA" },
+                    { text: "American", translation: "Americano(a)", tts: "American" },
+                    { text: "Japan", translation: "Japão", tts: "Japan" },
+                    { text: "Japanese", translation: "Japonês(a)", tts: "Japanese" },
+                    { text: "Italy", translation: "Itália", tts: "Italy" },
+                    { text: "Italian", translation: "Italiano(a)", tts: "Italian" },
+                    { text: "Happy", translation: "Feliz", tts: "Happy" },
+                    { text: "Sad", translation: "Triste", tts: "Sad" },
+                    { text: "Angry", translation: "Bravo", tts: "Angry" },
+                    { text: "Tired", translation: "Cansado", tts: "Tired" },
+                    { text: "Hungry", translation: "Com fome", tts: "Hungry" },
+                    { text: "Thirsty", translation: "Com sede", tts: "Thirsty" }
+                ],
+                phrases: [
+                    { text: "I am from Brazil.", translation: "Eu sou do Brasil.", tts: "I am from Brazil." },
+                    { text: "She is American.", translation: "Ela é americana.", tts: "She is American." },
+                    { text: "Are you hungry?", translation: "Você está com fome?", tts: "Are you hungry?" },
+                    { text: "He is not sad.", translation: "Ele não está triste.", tts: "He is not sad." },
+                    { text: "They are from Japan.", translation: "Eles são do Japão.", tts: "They are from Japan." },
+                    { text: "We are thirsty.", translation: "Nós estamos com sede.", tts: "We are thirsty." }
+                ],
+                exercises: [
+                    { sentence: "I am from Japan", scrambled: ["from", "Japan", "am", "I"], answer: "I am from Japan", tts: "I am from Japan" },
+                    { sentence: "She is not tired", scrambled: ["tired", "is", "not", "She"], answer: "She is not tired", tts: "She is not tired" },
+                    { sentence: "Are they Italian", scrambled: ["Italian", "they", "Are"], answer: "Are they Italian", tts: "Are they Italian" },
+                    { sentence: "He is angry", scrambled: ["angry", "is", "He"], answer: "He is angry", tts: "He is angry" },
+                    { sentence: "We are from the USA", scrambled: ["from", "the", "We", "are", "USA"], answer: "We are from the USA", tts: "We are from the USA" }
+                ]
+            },
+            {
+                id: 8,
+                title: "Lesson 8: Prepositions of Place",
+                description: "Describe where objects are located.",
+                vocabulary: [
+                    { text: "in", translation: "dentro", tts: "in" },
+                    { text: "on", translation: "sobre/em cima", tts: "on" },
+                    { text: "at", translation: "no/na (local específico)", tts: "at" },
+                    { text: "under", translation: "embaixo", tts: "under" },
+                    { text: "next to", translation: "ao lado de", tts: "next to" },
+                    { text: "between", translation: "entre (dois)", tts: "between" },
+                    { text: "behind", translation: "atrás", tts: "behind" },
+                    { text: "in front of", translation: "na frente de", tts: "in front of" },
+                    { text: "above", translation: "acima", tts: "above" },
+                    { text: "Box", translation: "Caixa", tts: "Box" },
+                    { text: "Table", translation: "Mesa", tts: "Table" },
+                    { text: "Chair", translation: "Cadeira", tts: "Chair" },
+                    { text: "Cat", translation: "Gato", tts: "Cat" },
+                    { text: "Dog", translation: "Cachorro", tts: "Dog" },
+                    { text: "Car", translation: "Carro", tts: "Car" },
+                    { text: "House", translation: "Casa", tts: "House" }
+                ],
+                phrases: [
+                    { text: "The cat is on the table.", translation: "O gato está na mesa.", tts: "The cat is on the table." },
+                    { text: "The dog is under the chair.", translation: "O cachorro está embaixo da cadeira.", tts: "The dog is under the chair." },
+                    { text: "Is the ball in the box?", translation: "A bola está na caixa?", tts: "Is the ball in the box?" },
+                    { text: "The car is in front of the house.", translation: "O carro está na frente da casa.", tts: "The car is in front of the house." },
+                    { text: "She is at school.", translation: "Ela está na escola.", tts: "She is at school." }
+                ],
+                exercises: [
+                    { sentence: "The cat is on the table", scrambled: ["table", "on", "is", "The", "cat", "the"], answer: "The cat is on the table", tts: "The cat is on the table" },
+                    { sentence: "The dog is under the chair", scrambled: ["chair", "under", "The", "is", "dog", "the"], answer: "The dog is under the chair", tts: "The dog is under the chair" },
+                    { sentence: "Is the book in the box", scrambled: ["box", "in", "book", "Is", "the", "the"], answer: "Is the book in the box", tts: "Is the book in the box" },
+                    { sentence: "We are at home", scrambled: ["home", "at", "are", "We"], answer: "We are at home", tts: "We are at home" },
+                    { sentence: "The ball is behind you", scrambled: ["behind", "ball", "is", "The", "you"], answer: "The ball is behind you", tts: "The ball is behind you" }
+                ]
+            },
+            {
+                id: 9,
+                title: "Lesson 9: Clothes & Seasons",
+                description: "What to wear in different seasons.",
+                vocabulary: [
+                    { text: "Shirt", translation: "Camisa", tts: "Shirt" },
+                    { text: "Pants", translation: "Calça", tts: "Pants" },
+                    { text: "Dress", translation: "Vestido", tts: "Dress" },
+                    { text: "Shoes", translation: "Sapatos", tts: "Shoes" },
+                    { text: "Hat", translation: "Chapéu", tts: "Hat" },
+                    { text: "Coat", translation: "Casaco", tts: "Coat" },
+                    { text: "Jacket", translation: "Jaqueta", tts: "Jacket" },
+                    { text: "Skirt", translation: "Saia", tts: "Skirt" },
+                    { text: "Spring", translation: "Primavera", tts: "Spring" },
+                    { text: "Summer", translation: "Verão", tts: "Summer" },
+                    { text: "Autumn", translation: "Outono", tts: "Autumn" },
+                    { text: "Winter", translation: "Inverno", tts: "Winter" }
+                ],
+                phrases: [
+                    { text: "I wear a coat in winter.", translation: "Eu uso casaco no inverno.", tts: "I wear a coat in winter." },
+                    { text: "It is hot in summer.", translation: "É quente no verão.", tts: "It is hot in summer." },
+                    { text: "She likes her red dress.", translation: "Ela gosta do vestido vermelho dela.", tts: "She likes her red dress." },
+                    { text: "Do you like these shoes?", translation: "Você gosta destes sapatos?", tts: "Do you like these shoes?" },
+                    { text: "He wears a hat.", translation: "Ele usa um chapéu.", tts: "He wears a hat." }
+                ],
+                exercises: [
+                    { sentence: "It is cold in winter", scrambled: ["winter", "cold", "is", "in", "It"], answer: "It is cold in winter", tts: "It is cold in winter" },
+                    { sentence: "I wear a blue shirt", scrambled: ["shirt", "a", "wear", "blue", "I"], answer: "I wear a blue shirt", tts: "I wear a blue shirt" },
+                    { sentence: "She loves summer", scrambled: ["summer", "loves", "She"], answer: "She loves summer", tts: "She loves summer" },
+                    { sentence: "Where are my shoes", scrambled: ["shoes", "my", "Where", "are"], answer: "Where are my shoes", tts: "Where are my shoes" },
+                    { sentence: "The jacket is black", scrambled: ["black", "is", "jacket", "The"], answer: "The jacket is black", tts: "The jacket is black" }
+                ]
+            },
+            {
+                id: 10,
+                title: "Lesson 10: Present Continuous",
+                description: "Actions happening right now.",
+                vocabulary: [
+                    { text: "Running", translation: "Correndo", tts: "Running" },
+                    { text: "Eating", translation: "Comendo", tts: "Eating" },
+                    { text: "Sleeping", translation: "Dormindo", tts: "Sleeping" },
+                    { text: "Reading", translation: "Lendo", tts: "Reading" },
+                    { text: "Writing", translation: "Escrevendo", tts: "Writing" },
+                    { text: "Talking", translation: "Conversando", tts: "Talking" },
+                    { text: "Walking", translation: "Andando", tts: "Walking" },
+                    { text: "Cooking", translation: "Cozinhando", tts: "Cooking" },
+                    { text: "Playing", translation: "Brincando/Jogando", tts: "Playing" },
+                    { text: "Studying", translation: "Estudando", tts: "Studying" }
+                ],
+                phrases: [
+                    { text: "He is running fast.", translation: "Ele está correndo rápido.", tts: "He is running fast." },
+                    { text: "They are eating pizza.", translation: "Eles estão comendo pizza.", tts: "They are eating pizza." },
+                    { text: "I am studying English.", translation: "Eu estou estudando inglês.", tts: "I am studying English." },
+                    { text: "Are you sleeping?", translation: "Você está dormindo?", tts: "Are you sleeping?" },
+                    { text: "She is not cooking.", translation: "Ela não está cozinhando.", tts: "She is not cooking." }
+                ],
+                exercises: [
+                    { sentence: "He is running fast", scrambled: ["fast", "running", "is", "He"], answer: "He is running fast", tts: "He is running fast" },
+                    { sentence: "They are playing soccer", scrambled: ["soccer", "playing", "are", "They"], answer: "They are playing soccer", tts: "They are playing soccer" },
+                    { sentence: "I am reading a book", scrambled: ["book", "reading", "a", "am", "I"], answer: "I am reading a book", tts: "I am reading a book" },
+                    { sentence: "Is she sleeping", scrambled: ["sleeping", "she", "Is"], answer: "Is she sleeping", tts: "Is she sleeping" },
+                    { sentence: "We are not talking", scrambled: ["talking", "not", "are", "We"], answer: "We are not talking", tts: "We are not talking" }
+                ]
+            }
+        ];
+
+        // --- APP STATE & LOGIC ---
+        
+        let currentLessonId = null;
+
+        // --- TTS FUNCTION ---
+        function speak(text) {
+            try {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel(); // Stop any current speech
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'en-US';
+                    utterance.rate = 0.9;
+                    window.speechSynthesis.speak(utterance);
+                } else {
+                    console.error("TTS not supported");
+                    alert("Text-to-Speech is not supported in this browser.");
+                }
+            } catch (e) {
+                console.error("TTS Error:", e);
+            }
+        }
+
+        // --- RENDER FUNCTIONS ---
+
+        function init() {
+            try {
+                renderNavigation();
+                // Check if user has a lesson saved or default to none
+                // For simplicity, wait for user selection
+            } catch (e) {
+                console.error("Initialization error:", e);
+            }
+        }
+
+        function renderNavigation() {
+            const navList = document.getElementById('nav-list');
+            navList.innerHTML = '';
+            
+            lessons.forEach(lesson => {
+                const li = document.createElement('li');
+                li.className = 'nav-item';
+                
+                const btn = document.createElement('button');
+                btn.className = 'nav-btn';
+                btn.textContent = lesson.title;
+                btn.onclick = () => loadLesson(lesson.id);
+                
+                // Add ID for active state toggle
+                btn.id = `nav-btn-${lesson.id}`;
+                
+                li.appendChild(btn);
+                navList.appendChild(li);
+            });
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('open');
+        }
+
+        function loadLesson(id) {
+            try {
+                currentLessonId = id;
+                const lesson = lessons.find(l => l.id === id);
+                if (!lesson) return;
+
+                // Update Active Nav State
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                const activeBtn = document.getElementById(`nav-btn-${id}`);
+                if (activeBtn) activeBtn.classList.add('active');
+
+                // Close mobile sidebar if open
+                const sidebar = document.getElementById('sidebar');
+                if (window.innerWidth <= 768) {
+                    sidebar.classList.remove('open');
+                }
+
+                const main = document.getElementById('main-content');
+                main.innerHTML = ''; // Clear content
+                main.scrollTop = 0;
+
+                // Title Section
+                const title = document.createElement('h2');
+                title.className = 'section-title';
+                title.textContent = lesson.title;
+                main.appendChild(title);
+
+                const desc = document.createElement('p');
+                desc.style.marginBottom = '2rem';
+                desc.style.color = 'var(--text-muted)';
+                desc.textContent = lesson.description;
+                main.appendChild(desc);
+
+                // Vocabulary Section
+                renderSectionTitle(main, "Vocabulary");
+                renderGrid(main, lesson.vocabulary);
+
+                // Phrases Section
+                renderSectionTitle(main, "Phrases");
+                renderGrid(main, lesson.phrases);
+
+                // Exercises Section
+                renderSectionTitle(main, "Exercises (Order the words)");
+                renderExercises(main, lesson.exercises);
+
+            } catch (e) {
+                console.error("Error loading lesson:", e);
+                document.getElementById('main-content').innerHTML = '<p style="color:red">Error loading content. Please refresh.</p>';
+            }
+        }
+
+        function renderSectionTitle(container, text) {
+            const h3 = document.createElement('h3');
+            h3.textContent = text;
+            h3.style.marginBottom = '1rem';
+            h3.style.color = 'var(--primary)';
+            container.appendChild(h3);
+        }
+
+        function renderGrid(container, items) {
+            const grid = document.createElement('div');
+            grid.className = 'card-grid';
+
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+
+                const content = document.createElement('div');
+                content.className = 'card-content';
+                
+                const text = document.createElement('div');
+                text.className = 'text-primary';
+                text.textContent = item.text;
+                
+                const trans = document.createElement('div');
+                trans.className = 'text-secondary';
+                trans.textContent = item.translation;
+
+                content.appendChild(text);
+                content.appendChild(trans);
+
+                const ttsBtn = document.createElement('button');
+                ttsBtn.className = 'tts-btn';
+                ttsBtn.innerHTML = '🔊';
+                ttsBtn.onclick = () => speak(item.tts);
+                ttsBtn.title = "Listen";
+
+                card.appendChild(content);
+                card.appendChild(ttsBtn);
+                grid.appendChild(card);
+            });
+
+            container.appendChild(grid);
+        }
+
+        function renderExercises(container, exercises) {
+            exercises.forEach((ex, index) => {
+                const exContainer = document.createElement('div');
+                exContainer.className = 'exercise-container';
+                
+                // Header with TTS for the correct full sentence (hidden from text view, audio only)
+                // Re-reading requirements: "O aluno nunca deve ver as respostas completas".
+                // I will add a small TTS button to the header so they can hear the target sentence if they are stuck? 
+                // Or maybe just strictly validation. The prompt says "tts para reprodução de áudio mostrando apenas o texto".
+                // In exercise, showing the "sentence" would reveal answer. 
+                // So I will just show "Exercise #X".
+                
+                const header = document.createElement('div');
+                header.className = 'exercise-header';
+                header.innerHTML = `<span>Exercise ${index + 1}</span>`;
+                
+                // Add TTS button to hear the target sentence (Optional aid, helps with ordering)
+                const ttsBtn = document.createElement('button');
+                ttsBtn.className = 'tts-btn';
+                ttsBtn.style.width = '32px';
+                ttsBtn.style.height = '32px';
+                ttsBtn.style.fontSize = '1rem';
+                ttsBtn.innerHTML = '🔊';
+                ttsBtn.onclick = () => speak(ex.tts);
+                header.appendChild(ttsBtn);
+                
+                exContainer.appendChild(header);
+
+                // Word Pool (Randomized in UI, though logic receives scrambled array)
+                const pool = document.createElement('div');
+                pool.className = 'word-pool';
+                pool.id = `pool-${currentLessonId}-${index}`;
+
+                // Answer Area
+                const answerArea = document.createElement('div');
+                answerArea.className = 'answer-area';
+                answerArea.id = `answer-${currentLessonId}-${index}`;
+                
+                // Render Scrambled Words
+                // We clone the scrambled array to ensure we don't mutate the source structure during re-renders
+                const words = [...ex.scrambled];
+                words.forEach((word, wIndex) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'word-btn';
+                    btn.textContent = word;
+                    btn.dataset.word = word;
+                    // Move to answer on click
+                    btn.onclick = function() {
+                        if (this.parentElement === pool) {
+                            answerArea.appendChild(this);
+                        } else {
+                            pool.appendChild(this);
+                        }
+                        // Clear feedback when modified
+                        feedback.textContent = '';
+                        feedback.className = 'feedback-msg';
+                    };
+                    pool.appendChild(btn);
+                });
+
+                exContainer.appendChild(pool);
+                exContainer.appendChild(answerArea);
+
+                // Actions
+                const checkBtn = document.createElement('button');
+                checkBtn.className = 'check-btn';
+                checkBtn.textContent = 'Check Answer';
+                checkBtn.onclick = () => checkAnswer(index, ex.answer, feedback, answerArea);
+                
+                exContainer.appendChild(checkBtn);
+
+                // Feedback
+                const feedback = document.createElement('div');
+                feedback.className = 'feedback-msg';
+                exContainer.appendChild(feedback);
+
+                container.appendChild(exContainer);
+            });
+        }
+
+        function checkAnswer(index, correctAnswer, feedbackEl, answerArea) {
+            // Construct sentence from buttons in answer area
+            const userWords = Array.from(answerArea.children).map(btn => btn.dataset.word);
+            const userSentence = userWords.join(' ');
+
+            // Normalize strings for comparison (case sensitive usually matters in English exercises, but let's be strict as per request)
+            if (userSentence === correctAnswer) {
+                feedbackEl.textContent = "Correct! Great job.";
+                feedbackEl.className = 'feedback-msg correct';
+                speak("Correct!");
+            } else {
+                feedbackEl.textContent = "Try again.";
+                feedbackEl.className = 'feedback-msg incorrect';
+                speak("Try again.");
+            }
+        }
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', init);
+
+    </script>
+</body>
+</html>

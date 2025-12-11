@@ -1,0 +1,5 @@
+{
+  "name": "English Learning App",
+  "description": "A comprehensive, single-file interactive English learning application featuring vocabulary, phrases, and scrambled sentence exercises with TTS support.",
+  "requestFramePermissions": []
+}
